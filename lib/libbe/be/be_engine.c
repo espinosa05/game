@@ -1,7 +1,6 @@
 #include <be/be_engine.h>
 #include <be/be_core.h>
 #include <be/be_window.h>
-#include <be/be_gl_render.h>
 #include <be/be_app_entry.h>
 
 #include <core/cstr.h>
@@ -210,7 +209,6 @@ void be_engine_init(BeEngine *be, struct cli_args args)
     be_app_entry(be, args);
 
     be_push_overlay(be, BE_WINDOW_LAYER_SPEC);
-    be_push_overlay(be, BE_GL_RENDER_LAYER_SPEC);
 }
 
 void be_engine_run(BeEngine *be)
@@ -318,14 +316,12 @@ static void update_layers(BeEngine *be)
 
 static void transition_layers(BeEngine *be)
 {
-    {
-        BeLayerTransitionQueue *transitions = &be->layer_transitions;
-        usz length = mm_queue_length(transitions);
-        for (usz i = 0; i < length; ++i) {
-            BeLayerTransition transition = {0};
-            mm_queue_dequeue(transitions, &transition);
-            transition_layer(be, transition);
-        }
+    BeLayerTransitionQueue *transitions = &be->layer_transitions;
+    usz length = mm_queue_length(transitions);
+    for (usz i = 0; i < length; ++i) {
+        BeLayerTransition transition = {0};
+        mm_queue_dequeue(transitions, &transition);
+        transition_layer(be, transition);
     }
 }
 

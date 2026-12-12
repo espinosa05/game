@@ -59,7 +59,6 @@ static void be_sample_on_update(BeEngine *be, void *ctx)
 
     if (win->input.esc || win->input.q)
         be->run = FALSE;
-
 }
 
 static void be_sample_on_suspend(BeEngine *be, void *ctx)

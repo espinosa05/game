@@ -28,15 +28,15 @@ void be_app_entry(BeEngine *be, struct cli_args args)
 
 static struct wm_window_info *window_settings_on_attach(BeEngine *be)
 {
-    struct wm_window_info *w_info = be_alloc_perm(be, sizeof(*w_info), 1);
-    w_info->title       = "Adrian Stinkt";
-    w_info->width       = 1200;
-    w_info->height      = 720;
-    w_info->x_pos       = X_POS_CENTERED;
-    w_info->y_pos       = Y_POS_CENTERED;
-    w_info->force_size = TRUE;
+    struct wm_window_info *info = be_alloc_perm(be, sizeof(*info), 1);
+    info->title     = "title";
+    info->width     = 1200;
+    info->height    = 720;
+    info->x_pos     = X_POS_CENTERED;
+    info->y_pos     = Y_POS_CENTERED;
+    info->force_size = TRUE;
 
-    return w_info;
+    return info;
 }
 
 static void window_settings_on_detach(BeEngine *be, struct wm_window_info *info)
@@ -59,7 +59,6 @@ static void be_sample_on_update(BeEngine *be, void *ctx)
 
     if (win->input.esc || win->input.q)
         be->run = FALSE;
-
 }
 
 static void be_sample_on_suspend(BeEngine *be, void *ctx)
