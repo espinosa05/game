@@ -7,6 +7,8 @@ static void header_list_node_init(NttComponentHeaderListNode *node, NttComponent
 void ntt_component_header_list_init_ar(NttComponentHeaderList *list, usz cap, struct m_arena *arena)
 {
     mm_sparse_set_init_ar(list, cap, cap, arena);
+    list->first = &mm_sparse_set_get(list, 0);
+    list->last = &mm_sparse_set_get(list, 0);
     header_list_node_init(list->first, NULL, list->last);
     header_list_node_init(list->last, list->first, NULL);
 }

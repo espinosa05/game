@@ -2,6 +2,7 @@
 #include <be/be_window.h>
 #include <be/be_layer.h>
 #include <be/be_engine.h>
+#include <be/be_core.h>
 
 #include <core/cstr.h>
 #include <core/utils.h>
@@ -11,11 +12,14 @@
 
 static struct wm_window_info *window_settings_on_attach(BeEngine *be);
 static void window_settings_on_detach(BeEngine *be, struct wm_window_info *info);
+
+static BeCoreInfo * core_info_on_attach(BeEngine *be);
+static void core_info_on_detach(BeEngine *be, BeCoreInfo *info);
+
 static void *be_sample_on_attach(BeEngine *be);
 static void be_sample_on_update(BeEngine *be, void *ctx);
 static void be_sample_on_suspend(BeEngine *be, void *ctx);
 static void be_sample_on_activate(BeEngine *be, void *ctx);
-static void be_sample_on_event(BeEngine *be, void *ctx);
 static void be_sample_on_detach(BeEngine *be, void *ctx);
 
 
@@ -23,6 +27,7 @@ void be_app_entry(BeEngine *be, struct cli_args args)
 {
     UNUSED(args);
     be_push_layer(be, BE_LAYER_CONTEXT_ONLY(window_settings));
+    be_push_layer(be, BE_LAYER_CONTEXT_ONLY(core_info));
     be_push_layer(be, BE_LAYER_SPEC(be_sample));
 }
 
@@ -40,6 +45,20 @@ static struct wm_window_info *window_settings_on_attach(BeEngine *be)
 }
 
 static void window_settings_on_detach(BeEngine *be, struct wm_window_info *info)
+{
+    UNUSED(be);
+    UNUSED(info);
+}
+
+static BeCoreInfo *core_info_on_attach(BeEngine *be)
+{
+    BeCoreInfo *core_info = be_alloc_perm(be, sizeof(*core_info), 1);
+    core_info->max_cmp_types = 512;
+
+    return core_info;
+}
+
+static void core_info_on_detach(BeEngine *be, BeCoreInfo *info)
 {
     UNUSED(be);
     UNUSED(info);
@@ -68,12 +87,6 @@ static void be_sample_on_suspend(BeEngine *be, void *ctx)
 }
 
 static void be_sample_on_activate(BeEngine *be, void *ctx)
-{
-    UNUSED(be);
-    UNUSED(ctx);
-}
-
-static void be_sample_on_event(BeEngine *be, void *ctx)
 {
     UNUSED(be);
     UNUSED(ctx);

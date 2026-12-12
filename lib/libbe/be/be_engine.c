@@ -204,10 +204,8 @@ void be_engine_init(BeEngine *be, struct cli_args args)
     init_layers(be, BLEEDING_EDGE_INIT_LAYER_COUNT);
     init_overlays(be, BLEEDING_EDGE_INIT_LAYER_COUNT);
 
-    be_push_layer(be, BE_CORE_LAYER_SPEC);
-
     be_app_entry(be, args);
-
+    be_push_layer(be, BE_CORE_LAYER_SPEC);
     be_push_overlay(be, BE_WINDOW_LAYER_SPEC);
 }
 
@@ -285,7 +283,6 @@ static void add_layer(BeEngine *be, BeLayerSpec spec)
     CHECK_NULL(spec.on_attach);
     CHECK_NULL(spec.on_detach);
 //    CHECK_NULL(spec.on_update);
-//    CHECK_NULL(spec.on_event);
 
     BeLayer layer = {0};
     layer.active        = spec.active;
@@ -293,7 +290,6 @@ static void add_layer(BeEngine *be, BeLayerSpec spec)
     layer.context       = BE_CONTEXT(spec.on_attach(be));
     layer.on_detach     = spec.on_detach;
     layer.on_update     = spec.on_update;
-    layer.on_event      = spec.on_event;
     mm_array_append(&be->layers, layer);
 }
 
@@ -369,7 +365,6 @@ static void add_overlay(BeEngine *be, BeLayerSpec spec)
     CHECK_NULL(spec.on_attach);
     CHECK_NULL(spec.on_detach);
 //    CHECK_NULL(spec.on_update);
-//    CHECK_NULL(spec.on_event);
 
     BeLayer layer = {0};
     layer.active        = spec.active;
@@ -377,7 +372,6 @@ static void add_overlay(BeEngine *be, BeLayerSpec spec)
     layer.context       = BE_CONTEXT(spec.on_attach(be));
     layer.on_detach     = spec.on_detach;
     layer.on_update     = spec.on_update;
-    layer.on_event      = spec.on_event;
     mm_array_append(&be->overlays, layer);
 }
 
