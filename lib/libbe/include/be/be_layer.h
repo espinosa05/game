@@ -62,9 +62,8 @@ void be_push_layer(BeEngine *be, BeLayerSpec layer);
 void be_push_overlay(BeEngine *be, BeLayerSpec layer);
 u64 be_layer_id(const char *string);
 BeLayer *be_get_layer_by_name(BeEngine *be, char *id_str);
-void be_detach_layer_by_name(BeEngine *be, char *id_str);
+BeLayer *be_detach_layer_by_name(BeEngine *be, char *id_str);
 
-BeLayer *be_layer_by_id(BeEngine *be, u64 id);
-void be_detach_layer_by_id(BeEngine *be, u64 id);
+BeLayer *be_get_layer_by_id(BeEngine *be, u64 id);
 
 #endif /* __BE_BE_LAYER_H__ */

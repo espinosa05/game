@@ -25,15 +25,16 @@ void be_core_on_activate(BeEngine *be, BeCore *core);
 void be_core_on_detach(BeEngine *be, BeCore *core);
 
 typedef struct {
-    NttComponentBehaviour init;
-    NttComponentBehaviour update;
-    NttComponentBehaviour cleanup;
     usz cmp_stride;
     usz max_cmp_count;
 } BeComponentDescription;
 
-#define BE_CMP_DESC_INIT(cmp_t, cmp_cb, cmp_count)                          \
-    { cmp_##init, cmp_##update, cmp_##cleanup, sizeof(cmp_t), cmp_count, }
+typedef struct {
+
+} BeEntityDescription;
+
+#define BE_CMP_DESC_INIT(id, type, count) [id] = { sizeof(type), count }
+#define BE_ENTITY_DESC_INIT(id, cb, ids) [id] = { sizeof(type) }
 
 void be_core_add_component_type(BeEngine *be, BeCore *core, BeComponentDescription desc);
 

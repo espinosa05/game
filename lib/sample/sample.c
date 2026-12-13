@@ -10,6 +10,9 @@
 #include <core/wm_utils.h>
 #include <core/log.h>
 
+#include "c_accel.h"
+#include "c_pos.h"
+
 static struct wm_window_info *window_settings_on_attach(BeEngine *be);
 static void window_settings_on_detach(BeEngine *be, struct wm_window_info *info);
 
@@ -22,12 +25,15 @@ static void be_sample_on_suspend(BeEngine *be, void *ctx);
 static void be_sample_on_activate(BeEngine *be, void *ctx);
 static void be_sample_on_detach(BeEngine *be, void *ctx);
 
+void be_app_init(BeEngine *be)
+{
+    be_push_layer(be, BE_LAYER_CONTEXT_ONLY(window_settings));
+    be_push_layer(be, BE_LAYER_CONTEXT_ONLY(core_info));
+}
 
 void be_app_entry(BeEngine *be, struct cli_args args)
 {
     UNUSED(args);
-    be_push_layer(be, BE_LAYER_CONTEXT_ONLY(window_settings));
-    be_push_layer(be, BE_LAYER_CONTEXT_ONLY(core_info));
     be_push_layer(be, BE_LAYER_SPEC(be_sample));
 }
 
@@ -64,9 +70,24 @@ static void core_info_on_detach(BeEngine *be, BeCoreInfo *info)
     UNUSED(info);
 }
 
+#define MAX_CMP_ID USZ(4096)
 static void *be_sample_on_attach(BeEngine *be)
 {
-    UNUSED(be);
+    BeLayer *core_layer = be_get_layer_by_name(be, "be_core");
+    BeCore *core = core_layer->context;
+
+    /* register components */
+    BeComponentDescription sample_cmps[] = {
+        BE_CMP_DESC_INIT(Vec3,  accel,   MAX_CMP_ID, BE_NO_CMP_DEPS),
+        BE_CMP_DESC_INIT(Vec3,  dir,     MAX_CMP_ID, BE_NO_CMP_DEPS),
+        BE_CMP_DESC_INIT(Vec3,  rot,     MAX_CMP_ID, BE_NO_CMP_DEPS),
+        BE_CMP_DESC_INIT(Vec3,  pos,     MAX_CMP_ID, BE_CMP_DEPS(CMP_ACCEL, CMP_DIR, CMP_ROT)),
+    };
+
+    for (usz i = 0; i < ARRAY_SIZE(sample_cmps); ++i) {
+        be_core_add_component_type(be, core, sample_cmps[i]);
+    }
+
     return NULL;
 }
 

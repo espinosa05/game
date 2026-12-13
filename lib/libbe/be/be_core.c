@@ -25,6 +25,7 @@ BeCore *be_core_on_attach(BeEngine *be)
     ntt_component_header_list_init_ar(&core->cmp_headers, COMPONENT_HEADER_LIST_LENGTH, &init_arena);
     INFO_LOG(M_ARENA_FMT, M_ARENA_FMT_ARG(init_arena));
 
+    be_detach_layer_by_name(be, "core_info");
     return core;
 }
 

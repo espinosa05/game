@@ -16,8 +16,6 @@ BeWindow *be_window_on_attach(BeEngine *be)
     BeWindow *window = be_alloc_perm(be, sizeof(*window), 1);
 
     BeLayer *wi_layer = be_get_layer_by_name(be, "window_settings");
-    ASSERT(wi_layer, "client must provide a "STR_QUOT("window_settings")"layer with struct wm_window_info!");
-
     WM_CALL(wm_init(&window->wm));
 
     struct wm_window_info window_info = *(struct wm_window_info *)wi_layer->context;

@@ -1,6 +1,7 @@
 #include <be/be_engine.h>
 #include <be/be_core.h>
 #include <be/be_window.h>
+#include <be/be_vk_render.h>
 #include <be/be_app_entry.h>
 
 #include <core/cstr.h>
@@ -144,12 +145,13 @@ BeLayer *be_get_layer_by_name(BeEngine *be, char *id_str)
     return target;
 }
 
-void be_detach_layer_by_name(BeEngine *be, char *id_str)
+BeLayer *be_detach_layer_by_name(BeEngine *be, char *id_str)
 {
     BeLayerTransition transition = {0};
     transition.type = BE_LAYER_TRANSITION_TYPE_DETACH;
     transition.name = id_str;
     mm_queue_enqueue(&be->layer_transitions, transition);
+    return be_get_layer_by_name(be, id_str);
 }
 
 BeLayer *be_get_layer_by_id(BeEngine *be, u64 id)
@@ -180,14 +182,6 @@ BeLayer *be_get_layer_by_id(BeEngine *be, u64 id)
     return NULL;
 }
 
-void be_detach_layer_by_id(BeEngine *be, u64 id)
-{
-    BeLayer *layer = be_get_layer_by_id(be, id);
-    layer->on_detach(be, layer->context);
-    usz index = mm_array_get_index(&be->layers, layer);
-    mm_array_remove(&be->layers, index);
-}
-
 #define BLEEDING_EDGE_INIT_LAYER_COUNT 8
 #define BLEEDING_EDGE_EVENT_QUEUE_LENGTH USZ(128)
 
@@ -204,9 +198,15 @@ void be_engine_init(BeEngine *be, struct cli_args args)
     init_layers(be, BLEEDING_EDGE_INIT_LAYER_COUNT);
     init_overlays(be, BLEEDING_EDGE_INIT_LAYER_COUNT);
 
-    be_app_entry(be, args);
+    /* client configuration */
+    be_app_init(be);
+
     be_push_layer(be, BE_CORE_LAYER_SPEC);
     be_push_overlay(be, BE_WINDOW_LAYER_SPEC);
+    be_push_overlay(be, BE_VK_RENDER_LAYER_SPEC);
+
+    /* client startup */
+    be_app_entry(be, args);
 }
 
 void be_engine_run(BeEngine *be)
@@ -338,6 +338,11 @@ static void transition_layer(BeEngine *be, BeLayerTransition transition)
         INFO_LOG("BE_LAYER_TRANSITION_TYPE_DETACH");
         layer = be_get_layer_by_name(be, transition.name);
         layer->on_detach(be, layer->context);
+        if (mm_array_ref_inside(&be->overlays, layer)) {
+            mm_array_remove_ref(&be->overlays, layer);
+        } else {
+            mm_array_remove_ref(&be->layers, layer);
+        }
         break;
     case BE_LAYER_TRANSITION_TYPE_SUSPEND:
         INFO_LOG("BE_LAYER_TRANSITION_TYPE_SUSPEND");
